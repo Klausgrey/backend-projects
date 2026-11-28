@@ -39,7 +39,7 @@ export async function getSuppliers() {
 
 	return rows;
 }
-export async function getSuppliersId({ id }) {
+export async function getSuppliersId(id) {
 	// i can use this to get the varient.
 	// select p.id as productId,
 	// 	s.id as supplierId
@@ -96,7 +96,7 @@ export async function updateSuppliersInfo(
 	return supplier;
 }
 
-export async function linkProductsToSuppliers({ productId, supplierId }) {
+export async function linkProductsToSuppliers(productId, { supplierId }) {
 	const {
 		rows: [product],
 	} = await pool.query(
@@ -107,19 +107,19 @@ export async function linkProductsToSuppliers({ productId, supplierId }) {
 		`,
 		[productId],
 	);
-
 	if (!product) fail(`product with the id ${productId} not found`, 404);
+
 	const {
 		rows: [supplier],
 	} = await pool.query(
 		`
 		select *
-		from products
+		from suppliers
 		where id = $1
 		`,
 		[supplierId],
 	);
-	if (!supplier) fail(`product with the id ${supplier} not found`, 404);
+	if (!supplier) fail(`product with the id ${suppliers} not found`, 404);
 
 	const {
 		rows: [productSupplierLink],
@@ -131,4 +131,21 @@ export async function linkProductsToSuppliers({ productId, supplierId }) {
 		`,
 		[productId, supplierId],
 	);
+	if (productSupplierLink)
+		fail("this is already a product linked to this supplier", 409);
+
+	const {
+		rows: [link],
+	} = await pool.query(
+		`
+		insert into product_suppliers (product_id, supplier_id)
+		values ($1, $2)
+		on conflict do nothing
+		returning *
+		`,
+		[productId, supplierId],
+	);
+	if (!link) fail("Already linked", 409);
+
+	return link;
 }
