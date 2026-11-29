@@ -4,6 +4,7 @@ import {
 	getSupplierId,
 	updateSupplierInfo,
 	linkProductsToSupplier,
+	unlinkProductFromSupplier,
 } from "../controllers/supplier.controller.js";
 
 import { authorize } from "../middleware/authorize.middleware.js";
@@ -32,6 +33,13 @@ router.post(
 	verifyToken,
 	authorize("admin"),
 	linkProductsToSupplier,
+);
+
+router.delete(
+	"/products/:id/suppliers/:supplierId",
+	verifyToken,
+	authorize("admin"),
+	unlinkProductFromSupplier,
 );
 
 export default router;

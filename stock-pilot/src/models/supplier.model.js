@@ -158,7 +158,7 @@ export async function unlinkProductFromSuppliers(productId, supplierId) {
 	`,
 		[productId, supplierId],
 	);
-	if (result.rowCount === 0) fail("link not found", 404);
+	if (result.rowCount === 0) fail("this supplier is not linked to this product", 404);
 
 	return;
 }
