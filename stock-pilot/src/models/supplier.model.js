@@ -149,3 +149,16 @@ export async function linkProductsToSuppliers(productId, { supplierId }) {
 
 	return link;
 }
+
+export async function unlinkProductFromSuppliers(productId, supplierId) {
+	const { rows } = await pool.query(
+		`
+		delete from product_suppliers
+		where product_id = $1 and supplier_id = $2
+	`,
+		[productId, supplierId],
+	);
+	if (rows.rowCount === 0) fail("link not found", 404);
+
+	return;
+}

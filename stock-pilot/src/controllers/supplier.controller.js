@@ -4,6 +4,7 @@ import {
 	getSuppliersId,
 	updateSuppliersInfo,
 	linkProductsToSuppliers,
+	unlinkProductFromSuppliers,
 } from "../models/supplier.model.js";
 
 export async function createSupplier(req, res) {
@@ -26,4 +27,9 @@ export async function updateSupplierInfo(req, res) {
 export async function linkProductsToSupplier(req, res) {
 	const data = await linkProductsToSuppliers(req.params.id, req.body);
 	res.status(200).json({ message: "linked a product to a supplier", data });
+}
+
+export async function unlinkProductFromSupplier(req, res) {
+	await unlinkProductFromSuppliers(req.params.id, req.params.supplierId);
+	res.status(204).json({ message: "nothing to send back" });
 }
