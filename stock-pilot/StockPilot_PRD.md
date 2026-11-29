@@ -239,6 +239,7 @@ Example create:
 
 Stock receipt:
 
+
 ```json
 {
 	"productId": "product-uuid",
