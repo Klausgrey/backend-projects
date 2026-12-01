@@ -103,3 +103,34 @@ export async function createNewStocks({
 // 	"quantity": 20,
 // 	"reason": "New supplier delivery"
 // }
+
+export async function getAllStockHistory(page, limit) {
+	const pageNumber = Math.max(1, parseInt(page, 10) || 1);
+	const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10) || 10));
+	const skip = (pageNumber - 1) * pageNumber;
+
+	const { rows } = await pool.query(
+		`
+	SELECT SM.id AS "movementId",
+	SM.performed_by,
+	SM.sale_item_id,
+	SM.supplier_id,
+	SM.movement_type,
+	SM.quantity_change,
+	SM.reason,
+	PV.id AS "variantId",
+	PV.sku,
+	PV.attributes
+	P.id AS "productId",
+	P.name
+	FROM stock_movements SM
+	JOIN product_variants ON SM.variant_id = PV.id
+	JOIN products P ON PV.product_id = P.id
+	ORDER BY SM.created_at DESC;
+	LIMIT $1 OFFSET $2
+		`,
+		[pageSize, skip],
+	);
+
+	return rows;
+}
