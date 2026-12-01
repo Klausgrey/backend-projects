@@ -86,7 +86,7 @@ export async function createNewStocks({
 		values ($1, $2, 'restock', $3, $4)
 		returning *
 			`,
-			[variantId, performedBy, quantity_change, reason],
+			[update.variantId, performedBy, quantity_change, reason],
 		);
 		await admin.query("COMMIT");
 		return tx;
