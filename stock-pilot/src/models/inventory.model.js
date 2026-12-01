@@ -56,6 +56,48 @@ export async function getLowStocks({ page, limit }) {
 	return rows;
 }
 
+export async function createNewStocks({
+	variantId,
+	performedBy,
+	quantity,
+	reason,
+}) {
+	const admin = await pool.connect();
+	try {
+		await admin.query("BEGIN");
+		const {
+			rows: [update],
+		} = await admin.query(
+			`
+		update product_variants
+		set stock_quantity = stock_quantity + $1
+		where id = $2
+		returning *
+			`,
+			[quantity, variantId],
+		);
+
+		const {
+			rows: [tx],
+		} = await admin.query(
+			`
+		insert into stock_movements
+			(variant_id, performed_by, movement_type, quantity_change, reason)
+		values ($1, $2, 'restock', $3, $4)
+		returning *
+			`,
+			[variantId, performedBy, quantity_change, reason],
+		);
+		await admin.query("COMMIT");
+		return tx;
+	} catch (error) {
+		await admin.query("ROLLBACK");
+		throw error;
+	} finally {
+		admin.release();
+	}
+}
+
 // {
 // 	"productId": "product-uuid",
 // 	"quantity": 20,

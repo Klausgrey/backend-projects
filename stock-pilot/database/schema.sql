@@ -133,7 +133,7 @@ CREATE TABLE IF NOT EXISTS sale_items (
 
 CREATE TABLE IF NOT EXISTS stock_movements (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid (),
-    product_id UUID NOT NULL REFERENCES products (id),
+    variant_id UUID NOT NULL REFERENCES product_variants (id),
     performed_by UUID NOT NULL REFERENCES users (id),
     sale_item_id UUID REFERENCES sale_items (id),
     supplier_id UUID REFERENCES suppliers (id),
