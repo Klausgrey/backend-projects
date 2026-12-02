@@ -1,4 +1,5 @@
 import pool from "../config/db.js";
+import { fail } from "../helpers/errors.js";
 
 export async function getInventories({ page, limit }) {
 	const pageNumber = Math.max(1, parseInt(page, 10) || 1);
@@ -77,6 +78,8 @@ export async function createNewStocks({
 			[quantity, variantId],
 		);
 
+		if (!update) fail("not found", 404);
+
 		const {
 			rows: [tx],
 		} = await admin.query(
@@ -86,10 +89,10 @@ export async function createNewStocks({
 		values ($1, $2, 'restock', $3, $4)
 		returning *
 			`,
-			[update.variantId, performedBy, quantity_change, reason],
+			[update.id, performedBy, quantity, reason],
 		);
 		await admin.query("COMMIT");
-		return tx;
+		return { ...update, tx };
 	} catch (error) {
 		await admin.query("ROLLBACK");
 		throw error;
@@ -104,29 +107,31 @@ export async function createNewStocks({
 // 	"reason": "New supplier delivery"
 // }
 
-export async function getAllStockHistory(page, limit) {
+export async function getAllStockHistory({ page, limit }) {
 	const pageNumber = Math.max(1, parseInt(page, 10) || 1);
 	const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10) || 10));
-	const skip = (pageNumber - 1) * pageNumber;
+	const skip = (pageNumber - 1) * pageSize;
 
 	const { rows } = await pool.query(
 		`
-	SELECT SM.id AS "movementId",
-	SM.performed_by,
-	SM.sale_item_id,
-	SM.supplier_id,
-	SM.movement_type,
-	SM.quantity_change,
-	SM.reason,
-	PV.id AS "variantId",
-	PV.sku,
-	PV.attributes
-	P.id AS "productId",
-	P.name
+	SELECT
+		SM.id AS "movementId",
+		SM.performed_by AS "performedBy",
+		SM.sale_item_id AS "saleItemId",
+		SM.supplier_id AS "supplierId",
+		SM.movement_type AS "movementType",
+		SM.quantity_change AS "quantityChange",
+		SM.created_at AS "createdAt",
+		SM.reason,
+		PV.id AS "variantId",
+		PV.sku,
+		PV.attributes,
+		P.id AS "productId",
+		P.name AS "productName"
 	FROM stock_movements SM
-	JOIN product_variants ON SM.variant_id = PV.id
+	JOIN product_variants PV ON SM.variant_id = PV.id
 	JOIN products P ON PV.product_id = P.id
-	ORDER BY SM.created_at DESC;
+	ORDER BY SM.created_at DESC
 	LIMIT $1 OFFSET $2
 		`,
 		[pageSize, skip],
