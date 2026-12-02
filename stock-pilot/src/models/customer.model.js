@@ -28,3 +28,75 @@ export async function createCustomers({ firstName, lastName, email, phone }) {
 
 	return customer;
 }
+
+export async function getCustomers({ page, limit }) {
+	const pageNumber = Math.max(1, parseInt(page, 10) || 1);
+	const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10) || 10));
+	const skip = (pageNumber - 1) * pageSize;
+
+	const { rows } = await pool.query(
+		`
+		select *
+		from customers
+		limit $1 offset $2
+		`,
+		[pageSize, skip],
+	);
+
+	return rows;
+}
+
+export async function getCustomerById(id) {
+	const {
+		rows: [customer],
+	} = await pool.query(
+		`
+		select *
+		from customers
+		where id = $1
+		`,
+		[id],
+	);
+
+	return customer;
+}
+
+export async function updateCustomerDetail(
+	id,
+	{ firstName, lastName, email, phone },
+) {
+	const {
+		rows: [update],
+	} = await pool.query(
+		`
+	update customers
+	set first_name = coalesce($1, first_name),
+	last_name = coalesce($2, last_name),
+	email = coalesce($3, email),
+	phone = coalesce($4, phone)
+	where id = $5
+	returning *
+		`,
+		[firstName ?? null, lastName ?? null, email ?? null, phone ?? null, id],
+	);
+	if (!update) fail("customer id does not exists", 404);
+
+	return update;
+}
+
+export async function archiveCustomers(id, { isActive }) {
+	const {
+		rows: [update],
+	} = await pool.query(
+		`
+		update customers
+		set is_active = $1
+		where id = $2
+		returning *
+		`,
+		[isActive, id],
+	);
+
+	if (!update) fail("this customer id does not exists", 404);
+	return update;
+}
