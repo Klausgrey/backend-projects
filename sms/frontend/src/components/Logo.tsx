@@ -1,4 +1,4 @@
-/** Iwe mark: an open book (iwe is Yoruba for book or paper) with an orange dot over the spine,
+/** Ìwé mark: an open book (ìwé is Yoruba for book or paper) with an orange dot over the spine,
     so the mark reads as a lowercase i above a book, or a reader bent over the pages. */
 export function LogoMark({ size = 44 }: { size?: number }) {
   return (
@@ -15,7 +15,7 @@ export function Logo({ size = 44 }: { size?: number }) {
   return (
     <span className="logo">
       <LogoMark size={size} />
-      <span className="logo-word">iwe</span>
+      <span className="logo-word" lang="yo">ìwé</span>
     </span>
   );
 }

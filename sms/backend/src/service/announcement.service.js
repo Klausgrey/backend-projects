@@ -45,7 +45,7 @@ export async function publicHome() {
 		prisma.courses.count(),
 	]);
 	return {
-		school: process.env.SCHOOL_NAME || "Iwe",
+		school: process.env.SCHOOL_NAME || "Ìwé",
 		notices,
 		semesters: semesters.map((s) => ({ id: s.id, session: s.session.name, resumption_date: s.resumption_date })),
 		counts: { students, teachers, courses },

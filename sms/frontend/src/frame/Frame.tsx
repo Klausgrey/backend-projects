@@ -35,7 +35,7 @@ export default function Frame({ links }: { links: NavItem[] }) {
   return (
     <div className="stu">
       <header className="stu-top">
-        <NavLink to="/" className="stu-brand" aria-label="Iwe home">
+        <NavLink to="/" className="stu-brand" aria-label="Ìwé home">
           <Logo />
         </NavLink>
         <nav className="stu-nav" ref={nav} aria-label="Main">

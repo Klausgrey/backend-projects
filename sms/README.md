@@ -1,4 +1,6 @@
-# Iwe: school management system
+# Ìwé: school management system
+
+*Ìwé* is Yoruba for book or paper. Use the accented form in the interface; code, folders and storage keys use plain `iwe`.
 
 Two separate apps, no shared build:
 
