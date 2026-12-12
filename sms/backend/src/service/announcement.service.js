@@ -19,8 +19,12 @@ export async function listAnnouncements(user) {
 	});
 }
 
-export async function createAnnouncement(user, { title, body, audience = "ALL", pinned = false }) {
-	if (!AUDIENCES.includes(audience)) fail("audience must be ALL, STUDENTS, TEACHERS or PUBLIC", 400);
+export async function createAnnouncement(
+	user,
+	{ title, body, audience = "ALL", pinned = false },
+) {
+	if (!AUDIENCES.includes(audience))
+		fail("audience must be ALL, STUDENTS, TEACHERS or PUBLIC", 400);
 	return prisma.announcement.create({
 		data: { title, body, audience, pinned, author_id: user.id },
 		include: { author },
@@ -37,9 +41,18 @@ export async function publicHome() {
 			where: { audience: "PUBLIC" },
 			orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
 			take: 4,
-			select: { id: true, title: true, body: true, createdAt: true, pinned: true },
+			select: {
+				id: true,
+				title: true,
+				body: true,
+				createdAt: true,
+				pinned: true,
+			},
 		}),
-		prisma.semester.findMany({ include: { session: true }, orderBy: { resumption_date: "asc" } }),
+		prisma.semester.findMany({
+			include: { session: true },
+			orderBy: { resumption_date: "asc" },
+		}),
 		prisma.student.count(),
 		prisma.teacher.count(),
 		prisma.courses.count(),
@@ -47,7 +60,11 @@ export async function publicHome() {
 	return {
 		school: process.env.SCHOOL_NAME || "Ìwé",
 		notices,
-		semesters: semesters.map((s) => ({ id: s.id, session: s.session.name, resumption_date: s.resumption_date })),
+		semesters: semesters.map((s) => ({
+			id: s.id,
+			session: s.session.name,
+			resumption_date: s.resumption_date,
+		})),
 		counts: { students, teachers, courses },
 	};
 }
