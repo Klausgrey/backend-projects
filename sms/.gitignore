@@ -1,6 +1,12 @@
 node_modules/
 .env
-package-lock.json
 .DS_Store
-/src/generated/prisma
-*.html
+.claude/
+package-lock.json
+
+# backend
+backend/src/generated/prisma
+backend/*.html
+
+# frontend
+frontend/dist/

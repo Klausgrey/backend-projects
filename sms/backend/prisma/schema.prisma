@@ -1,0 +1,242 @@
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+}
+
+
+model User {
+  id String @id @default(uuid())
+  email String @unique
+  hashedPassword String
+  firstName String
+  lastName String
+  role Role
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  admin Admin?
+  student Student?
+  teacher Teacher?
+  announcements Announcement[]
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+model Admin {
+  id String @id @default(uuid())
+  user_id String @unique
+  user User @relation(fields: [user_id], references: [id])
+}
+
+model Student {
+  id String @id @default(uuid())
+  user_id String @unique
+  department_id String
+  level_id String
+
+
+  parent Parent[]
+  invoice Invoice[]
+  enrollment Enrollment[]
+
+  user User @relation(fields: [user_id], references: [id])
+  department Department @relation(fields: [department_id], references: [id])
+  level Level @relation(fields: [level_id], references: [id])
+
+}
+
+model Teacher {
+  id String @id @default(uuid())
+  user_id String @unique
+  bio String?
+
+
+  courseteacher CourseTeacher[]
+
+  user User @relation(fields: [user_id], references: [id])
+}
+
+model Parent {
+  id String @id @default(uuid())
+  email String @unique
+  student_id String
+
+
+  student Student @relation(fields: [student_id], references: [id])
+
+}
+
+model Department {
+  id String @id @default(uuid())
+  name String
+
+  student Student[]
+  courses Courses[]
+}
+
+model Courses {
+  id String @id @default(uuid())
+  name String
+  code String?
+  units Int @default(3)
+  department_id String
+  level_id String
+  capacity Int
+
+  schedule ClassSession[]
+  assignments Assignment[]
+
+
+  enrollment Enrollment[]
+  course_teacher CourseTeacher[]
+
+  department Department @relation(fields: [department_id], references: [id])
+  level Level @relation(fields: [level_id], references: [id])
+
+  @@unique([name, department_id, level_id])
+
+}
+
+model Level {
+  id String @id @default(uuid())
+  name String
+
+  student Student[]
+  courses Courses[]
+}
+
+model Enrollment {
+  id String @id @default(uuid())
+  student_id String
+  course_id String
+  status String
+  semester_id String
+  score Int?
+  createdAt DateTime @default(now())
+
+
+  student Student @relation(fields: [student_id], references: [id])
+  course Courses @relation(fields: [course_id], references: [id])
+  semester Semester @relation(fields: [semester_id], references: [id])
+
+  @@unique([student_id, course_id, semester_id])
+}
+
+model CourseTeacher {
+  id String @id @default(uuid())
+  teacher_id String
+  course_id String
+
+  teacher Teacher @relation(fields: [teacher_id], references: [id])
+  course Courses @relation(fields: [course_id], references: [id])
+
+  @@unique([teacher_id, course_id])
+}
+
+model Semester {
+  id String @id @default(uuid())
+  session_id String
+  resumption_date DateTime
+
+  invoice Invoice[]
+  enrollment Enrollment[]
+
+  session AcademicSession @relation(fields: [session_id], references: [id])
+}
+
+model AcademicSession {
+  id String @id @default(uuid())
+  name String
+
+  semester Semester[]
+}
+
+model Invoice {
+  id String @id @default(uuid())
+  student_id String
+  semester_id String
+  amount Int
+  dueDate DateTime?
+  createdAt DateTime @default(now())
+
+  payment Payment[]
+
+
+  student Student @relation(fields: [student_id], references: [id])
+  semester Semester @relation(fields: [semester_id], references: [id])
+
+  @@unique([student_id, semester_id])
+}
+
+model Payment {
+  id String @id @default(uuid())
+  invoice_id String
+  amount_paid Int
+  status Status
+  paidAt DateTime @default(now())
+
+  invoice Invoice @relation(fields: [invoice_id], references: [id])
+
+  @@unique([invoice_id])
+}
+
+enum Status {
+  PENDING
+  PAID
+  DENIED
+}
+
+model Report {
+  id String @id @default(uuid())
+  reporter_type String
+  reporter_id String
+  target_type String
+  target_id String
+  status String
+}
+
+model Announcement {
+  id String @id @default(uuid())
+  title String
+  body String
+  audience String @default("ALL") // ALL, STUDENTS, TEACHERS, PUBLIC
+  pinned Boolean @default(false)
+  createdAt DateTime @default(now())
+  author_id String
+
+  author User @relation(fields: [author_id], references: [id])
+}
+
+model ClassSession {
+  id String @id @default(uuid())
+  course_id String
+  day Int // 1 = Monday ... 5 = Friday
+  start String // "09:00"
+  end String
+  room String
+
+  course Courses @relation(fields: [course_id], references: [id], onDelete: Cascade)
+}
+
+model Assignment {
+  id String @id @default(uuid())
+  course_id String
+  title String
+  details String?
+  due_at DateTime
+  createdAt DateTime @default(now())
+
+  course Courses @relation(fields: [course_id], references: [id], onDelete: Cascade)
+}
