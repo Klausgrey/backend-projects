@@ -23,7 +23,7 @@ export default function Setup() {
           <div style={{ marginTop: 16 }}>
             <FormShell submitLabel="Add department" busyLabel="Adding…"
               onSubmit={async (d) => { await api("/department", { method: "POST", body: d }); toast(`${d.name} added`); depts.reload(); }}>
-              <Field label="New department" name="name" required placeholder="e.g. Chemistry" />
+              <Field label="New department" name="name" required placeholder="e.g. Chemistry" hint="Full name, not a short form. Saved in title case." />
             </FormShell>
           </div>
         </section>
@@ -34,7 +34,7 @@ export default function Setup() {
           <div style={{ marginTop: 16 }}>
             <FormShell submitLabel="Add level" busyLabel="Adding…"
               onSubmit={async (d) => { await api("/level", { method: "POST", body: d }); toast(`${d.name} added`); levels.reload(); }}>
-              <Field label="New level" name="name" required placeholder="e.g. 400 Level" />
+              <Field label="New level" name="name" required placeholder="e.g. 400 Level" hint="100, 100l or 100lv are all saved as 100 Level." />
             </FormShell>
           </div>
         </section>
